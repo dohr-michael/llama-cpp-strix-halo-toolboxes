@@ -1,7 +1,7 @@
 name: Build and publish ROCm toolbox
 on:
   push:
-    branches: [main, candidate/llama-v1.2.0]
+    branches: [main, candidate/nemochonk]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -34,13 +34,13 @@ jobs:
       - name: Check H.264 decoding without a GPU
         run: docker run --rm --network none -i --entrypoint /bin/sh "$IMAGE:sha-$GITHUB_SHA" -es < smoke.sh
       - uses: docker/login-action@v4
-        if: github.event_name != 'pull_request' && contains(fromJSON('["refs/heads/main","refs/heads/candidate/llama-v1.2.0"]'), github.ref)
+        if: github.event_name != 'pull_request' && contains(fromJSON('["refs/heads/main","refs/heads/candidate/nemochonk"]'), github.ref)
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish tested image
-        if: github.event_name != 'pull_request' && contains(fromJSON('["refs/heads/main","refs/heads/candidate/llama-v1.2.0"]'), github.ref)
+        if: github.event_name != 'pull_request' && contains(fromJSON('["refs/heads/main","refs/heads/candidate/nemochonk"]'), github.ref)
         run: |
           tag="$IMAGE:sha-$GITHUB_SHA"
           if ! docker push --platform linux/amd64 "$tag"; then

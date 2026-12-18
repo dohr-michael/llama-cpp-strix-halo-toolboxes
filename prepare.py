@@ -19,9 +19,9 @@ def render(recipe):
     compiler, boundary, _ = recipe.partition("# helper")
     if not boundary or "-DAMDGPU_TARGETS=gfx1151" not in compiler or "-DGGML_HIP=ON" not in compiler:
         raise ValueError("Unexpected kyuz0 builder")
-    compiler = compiler.replace("ARG BRANCH=master", "ARG BRANCH=v1.2.0")
-    compiler = compiler.replace('${REPO} .', '${REPO} . && test "$(git rev-parse HEAD)" = "7b923e60af99239b876f33c192b736623ab573cf"')
-    if "7b923e60af99239b876f33c192b736623ab573cf" not in compiler:
+    compiler = compiler.replace("ARG BRANCH=master", "ARG BRANCH=master")
+    compiler = compiler.replace('${REPO} .', '${REPO} . && git checkout --detach 9bd3b96119d01ed10b26b7946d049c4a040a7d97 && test "$(git rev-parse HEAD)" = "9bd3b96119d01ed10b26b7946d049c4a040a7d97"')
+    if "9bd3b96119d01ed10b26b7946d049c4a040a7d97" not in compiler:
         raise ValueError("Missing version check")
     return compiler
 

@@ -2,7 +2,7 @@
 set -eu
 test "$(command -v llama-server)" = /opt/llama/bin/llama-server
 llama-server --version 2>&1 | tee /tmp/version
-grep -F '1.2.0' /tmp/version
+grep -F '9bd3b96' /tmp/version
 llama-server --help > /tmp/server-help 2>&1
 for opt in --load-mode --spec-draft-n-max draft-mtp --kv-unified --mmproj; do
     grep -q -- "$opt" /tmp/server-help
