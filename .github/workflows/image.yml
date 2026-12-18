@@ -26,7 +26,7 @@ jobs:
           df -h /
       - name: Build linux/amd64 image
         run: |
-          docker build -f Dockerfile.generated --platform linux/amd64 \
+          docker build --provenance=false --sbom=false -f Dockerfile.generated --platform linux/amd64 \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.description=llama.cpp ROCm for AMD Strix Halo with FFmpeg" \
@@ -42,7 +42,17 @@ jobs:
       - name: Publish tested image
         if: github.event_name != 'pull_request' && contains(fromJSON('["refs/heads/main","refs/heads/candidate/llama-v1.2.0"]'), github.ref)
         run: |
-          docker push "$IMAGE:sha-$GITHUB_SHA"
+          tag="$IMAGE:sha-$GITHUB_SHA"
+          if ! docker push --platform linux/amd64 "$tag"; then
+            # Repack the tested platform if GHCR refuses the containerd manifest.
+            docker save -o "$RUNNER_TEMP/llama.tar" "$tag"
+            if ! command -v skopeo; then
+              sudo apt-get update
+              sudo apt-get install -y skopeo
+            fi
+            skopeo copy --retry-times 3 --format v2s2 \
+              "docker-archive:$RUNNER_TEMP/llama.tar" "docker://$tag"
+          fi
+          docker buildx imagetools inspect "$tag"
           if [[ "$GITHUB_REF" != refs/heads/main ]]; then exit 0; fi
-          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:rocm-fedora44"
-          docker push "$IMAGE:rocm-fedora44"
+          docker buildx imagetools create --prefer-index=false --tag "$IMAGE:rocm-fedora44" "$tag"
