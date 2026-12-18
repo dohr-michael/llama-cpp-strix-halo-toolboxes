@@ -1,6 +1,6 @@
 # llama.cpp for AMD Strix Halo
 
-An x86-64 ROCm toolbox for gfx1151. The runtime inherits [kyuz0/amd-strix-halo-toolboxes](https://hub.docker.com/r/kyuz0/amd-strix-halo-toolboxes) with ROCm 10 and builds llama.cpp v1.2.0 with the [kyuz0 compiler stage](https://github.com/kyuz0/amd-strix-halo-toolboxes/tree/b7be7f84bbf4873afb3271cbca2b278bbde48e63/toolboxes) and its grammar patch. It adds static FFmpeg and FFprobe 8.0.1 from [mwader/static-ffmpeg](https://github.com/mwader/static-ffmpeg). The runtime and FFmpeg use pinned digests. The compiler recipe and patch are verified by SHA-256. Model weights and the multimodal projector are supplied at runtime.
+An x86-64 ROCm toolbox for gfx1151. The runtime inherits [kyuz0/amd-strix-halo-toolboxes](https://hub.docker.com/r/kyuz0/amd-strix-halo-toolboxes) with ROCm 10 and builds llama.cpp v1.2.0 with the [kyuz0 compiler stage](https://github.com/kyuz0/amd-strix-halo-toolboxes/tree/b7be7f84bbf4873afb3271cbca2b278bbde48e63/toolboxes) and its grammar patch. It adds static FFmpeg and FFprobe 8.0.1 from [mwader/static-ffmpeg](https://github.com/mwader/static-ffmpeg). The runtime and FFmpeg use pinned digests. The compiler recipe and patch are verified by SHA-256. The RPC backend also needs librdmacm.so.1 from the Fedora 44 compiler stage. Model weights and the multimodal projector are supplied at runtime.
 
 ## Build and test
 
