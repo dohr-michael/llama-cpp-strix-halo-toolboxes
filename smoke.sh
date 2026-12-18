@@ -1,6 +1,12 @@
 #!/bin/sh
 set -eu
-command -v llama-server
+test "$(command -v llama-server)" = /opt/llama/bin/llama-server
+llama-server --version 2>&1 | tee /tmp/version
+grep -F '1.2.0' /tmp/version
+llama-server --help > /tmp/server-help 2>&1
+for opt in --load-mode --spec-draft-n-max draft-mtp --kv-unified --mmproj; do
+    grep -q -- "$opt" /tmp/server-help
+done
 clip=$(mktemp --suffix=.mp4)
 trap 'rm -f "$clip"' EXIT
 ffmpeg -v error -y -f lavfi -i 'color=red:s=320x240:r=8:d=2[r];color=blue:s=320x240:r=8:d=2[b];[r][b]concat=n=2:v=1:a=0' -c:v libx264 "$clip"

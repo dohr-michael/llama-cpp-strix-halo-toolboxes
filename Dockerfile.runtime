@@ -1,0 +1,11 @@
+FROM docker.io/mwader/static-ffmpeg:8.0.1@sha256:252705ff88532fa338e7065c21792756552f8fe7c212f84bc503d3c340689594 AS video
+FROM docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:fe9aaedccfcf5e0006f0019fc393e3696ac7f9d500f330f08984dcaf2e2b7340
+COPY --from=video /ffmpeg /ffprobe /usr/local/bin/
+RUN command -v llama-server && ffprobe -version && ffmpeg -version
+# Keep the entire kyuz0 runtime. Prefer the new binaries and matching libraries
+# over the preinstalled copies in /usr/local and /usr/lib64.
+COPY --from=builder /usr/local/bin/ /opt/llama/bin/
+COPY --from=builder /usr/local/lib64/ /opt/llama/lib64/
+ENV PATH=/opt/llama/bin:$PATH \
+    LD_LIBRARY_PATH=/opt/llama/lib64:$LD_LIBRARY_PATH
+RUN test "$(command -v llama-server)" = /opt/llama/bin/llama-server

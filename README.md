@@ -1,11 +1,12 @@
 # llama.cpp for AMD Strix Halo
 
-An x86-64 ROCm toolbox for gfx1151. The runtime inherits [kyuz0/amd-strix-halo-toolboxes](https://hub.docker.com/r/kyuz0/amd-strix-halo-toolboxes) with ROCm 10 and llama.cpp b13004. It adds static FFmpeg and FFprobe 8.0.1 from [mwader/static-ffmpeg](https://github.com/mwader/static-ffmpeg). Both stages use pinned digests. Model weights and the multimodal projector are supplied at runtime.
+An x86-64 ROCm toolbox for gfx1151. The runtime inherits [kyuz0/amd-strix-halo-toolboxes](https://hub.docker.com/r/kyuz0/amd-strix-halo-toolboxes) with ROCm 10 and builds llama.cpp v1.2.0 with the [kyuz0 compiler stage](https://github.com/kyuz0/amd-strix-halo-toolboxes/tree/b7be7f84bbf4873afb3271cbca2b278bbde48e63/toolboxes) and its grammar patch. It adds static FFmpeg and FFprobe 8.0.1 from [mwader/static-ffmpeg](https://github.com/mwader/static-ffmpeg). The runtime and FFmpeg use pinned digests. The compiler recipe and patch are verified by SHA-256. Model weights and the multimodal projector are supplied at runtime.
 
 ## Build and test
 
 ```sh
-docker build -t llama-strix .
+python3 prepare.py
+docker build -f Dockerfile.generated -t llama-strix .
 docker run --rm --network none -i --entrypoint /bin/sh llama-strix -es < smoke.sh
 ```
 
@@ -19,4 +20,4 @@ GitHub Actions publishes the tested image on main to `ghcr.io/dohr-michael/llama
 docker pull ghcr.io/dohr-michael/llama-cpp-strix-halo-toolboxes:rocm-fedora44
 ```
 
-Pull requests run the build and smoke test only. Update the upstream digests in Dockerfile through a reviewed change.
+Pull requests run the build and smoke test only. The candidate/llama-v1.2.0 branch publishes only a commit tag for hardware validation. Update the upstream references in prepare.py and Dockerfile.runtime through a reviewed change.
